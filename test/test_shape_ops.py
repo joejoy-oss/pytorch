@@ -13,6 +13,7 @@ from torch import nan
 from torch.testing import make_tensor
 from torch.testing._internal.common_device_type import (
     dtypes,
+    dtypesIfCPU,
     dtypesIfCUDA,
     dtypesIfXPU,
     expectedFailure,
@@ -28,6 +29,7 @@ from torch.testing._internal.common_dtype import (
     all_types_and,
     all_types_and_complex_and,
     barebones_unsigned_types,
+    float8_types,
 )
 from torch.testing._internal.common_utils import (
     HardwareClassification,
@@ -440,6 +442,7 @@ class TestShapeOps(TestCase):
 
     @skipIfXpu(msg="See https://github.com/intel/torch-xpu-ops/issues/2722")
     @dtypes(*all_passthru_types())
+    @dtypesIfCPU(*all_passthru_types_and(*float8_types()))
     @dtypesIfCUDA(*all_passthru_types_and(torch.chalf))
     @dtypesIfXPU(*all_passthru_types_and(torch.chalf))
     def test_flip(self, device, dtype):
@@ -513,7 +516,7 @@ class TestShapeOps(TestCase):
             yield in_t, dims, out_t
 
             # vectorized NCHW cases (images)
-            if device == "cpu" and dtype != torch.bfloat16:
+            if device == "cpu" and dtype not in (torch.bfloat16, *float8_types()):
                 for mf in [torch.contiguous_format, torch.channels_last]:
                     for c in [2, 3, 8, 16]:
                         in_t = make_from_size((2, c, 32, 32)).contiguous(

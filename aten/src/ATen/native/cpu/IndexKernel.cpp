@@ -809,6 +809,7 @@ void flip_kernel(TensorIterator& iter, const bool quantized) {
         }),
         AT_EXPAND(AT_ALL_TYPES_AND_COMPLEX),
         AT_EXPAND(AT_BAREBONES_UNSIGNED_TYPES),
+        AT_EXPAND(AT_FLOAT8_TYPES),
         kBool,
         kHalf,
         kBFloat16);
